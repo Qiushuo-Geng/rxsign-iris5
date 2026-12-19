@@ -6,7 +6,7 @@
 |---|---|
 | Bundle 路径 | `git_bundle/rxsign.bundle` |
 | 仓库分支 | `main` |
-| HEAD commit | `d292551`（完整 40 位：`d29255151174d6345b2d9bad75a91d6b90873eb6`，以 `git bundle list-heads` 输出为准） |
+| HEAD commit | `bd982e9`（完整 40 位：`bd982e9d6ca87c6111b31485361a33361e90a769`，以 `git bundle list-heads` 输出为准） |
 | 校验 | `git bundle verify` 通过；bundle 记录完整历史 |
 | 大小 | 约 4.0 MB（含本地演示成片与截图） |
 | 提交时间 | 2026-12-19 |

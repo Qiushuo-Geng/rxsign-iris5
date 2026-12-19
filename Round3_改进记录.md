@@ -84,3 +84,51 @@ npm start       # http://127.0.0.1:3199（端口被占时 PORT=3210）
 # 本地演示成片
 python3 demo_video/record_demo.py
 ```
+
+---
+
+## Round4 离线复核（2026-12-20 北京，提交后一致性核对）
+
+> 范围：项目已正式提交（官方页 `CHEERS! PROJECT SHIPPED.`），本轮只做离线材料梳理，**不重复提交、不改已对外文案、不新增对外承诺**。
+> 红线执行：未操作浏览器、未登录、未提交、未上传、未推送远端；未使用真实 API 密钥发起线上调用；未把未验证状态写成已完成。
+
+### 1. 离线复跑与实测口径
+
+| 检查项 | 命令 / 方式 | 实测结果 | 文档口径 |
+|---|---|---|---|
+| Node 检查 | `cd repo && npm test`（`tests/selftest.mjs`） | **92** 项 ✔，0 项 ✘ | 根 README / repo README / S9 / S12 写「92 Node-side checks」一致 |
+| live-adapter 单测 | 同上（`tests/client-live.test.mjs`，mocked-fetch） | **6** 项全部通过 | 文档写「6 mocked-fetch live-adapter tests」一致 |
+| 语法检查 | `npm run check` | 10 个源/脚本 `node --check` 全部通过 | 文档写「npm run check passed」一致 |
+| 浏览器自测 | 无头 Chromium 打开 `repo/tests/selftest-browser.html` | **12/12** 通过（mock 模式） | 文档写「12/12 assertions in mock mode」一致 |
+
+### 2. 证据产物核对（字节数 / sha256 / 时长）
+
+- `avatar_counseling.mp4`：11,073,685 B，sha256 `34d299e5…8a268e`，ffprobe 5.075 s —— 与 `generation.json` 一致。
+- `tts_counseling.mp3`：23,184 B，sha256 `a543ef8c…35b5a`，3.864 s —— 与 `summary.json` 一致。
+- `tts_via_server.mp3`：23,184 B，sha256 `2e059ec1…1130a`，3.864 s —— 与 `server_bridge_test.json` 一致。
+- `rxsign_live_demo.mp4`：640,145 B，59.48 s，1280×720 H.264，无音轨 —— 与 `提交回执.md`、`demo_video/README.md` 一致；`rxsign_demo.mp4` 68.0 s，998,865 B。
+- 识别口径：直连 `iris.5.glance` confidence 0.9934（`slrtx_fea3303…`）；桥接 0.7048（`slrtx_cc20c0…`），两段输出 —— 与各证据 JSON 一致，文档未混用。
+- 密钥扫描：`repo/`、`live_evidence/` 无真实 `s8k_sk_` 密钥字面量；`/api/config` 返回配置不含密钥。
+
+### 3. 用量快照对齐（四幅快照，同一日滚动窗口）
+
+- 根 README、repo README「Honest limitations」、S12/S15 的 **13 / 77.70 / 1.158** 对应 `usage_after_demo.json`（当日最后一幅）。
+- repo README「Real Sign-Speak verification」的 **8 / 41.95 / 0.391** 对应 `usage_final.json`（桥接核验时点快照；文件名虽为 final，并非最后一幅）。
+- 快照为时点读数、不可累加；详见 `live_evidence/README.md` §2。
+
+### 4. bundle 核对
+
+- `git bundle list-heads` / `git bundle verify`：bundle HEAD `0cfc5ab2d683274a88d2ed593847c2355b25260b`，与当前 `main` HEAD 一致；`git bundle verify` 通过，记录完整历史。工作区干净（`git status --short` 无改动），无需重建 bundle。
+- 订正：`提交回执.md` 原记 bundle 重建于 `d23e01d`，已在该条目下补 Round4 订正说明（现 HEAD `0cfc5ab`）。
+
+### 5. 本轮补齐的本地材料
+
+- 新增 `live_evidence/README.md`：证据清单、字节/哈希核对结果、四幅用量快照时点与引用对应关系、临时 S3 票据与边界说明。
+- `提交回执.md`、`提交字段表.md`、`待用户填写.md`：对提交前快照口径加 Round4 标注，实际提交值以 `提交回执.md` §9 为准；未改写已对外英文文案。
+
+### 6. 未能离线复核 / 仍开放的事项
+
+- repo README 记载桥接识别「27.2 s round trip」：证据 JSON 未记录该轮次起止时间，此单点耗时无法离线复核，维持原文未改。
+- 桥接 avatar 任务（`slggen_5db7be…`）MP4 未留存本地，仅 job JSON 与过期临时 URL；未复刻。
+- 仍开放（提交前差距的现存状态，见回执口径）：WebRTC 实时识别未端到端实跑；尚未邀请聋/听障用户走查；提交物料为公开仓库 + 本地启动步骤，未另部署公网托管 demo 链接。
+- 外部卡点：评审期（2027-01-01 → 2027-01-05）内 GitHub 仓库与 YouTube 视频链接须保持可用；本轮未访问远端，未核验其当前可访问性。

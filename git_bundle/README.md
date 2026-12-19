@@ -8,7 +8,7 @@
 | 仓库分支 | `main` |
 | HEAD commit | 以 `git bundle list-heads git_bundle/rxsign.bundle` 输出为准（当前打包分支 `main`） |
 | 校验 | `git bundle verify` 通过；bundle 记录完整历史 |
-| 大小 | 约 15.2 MB（15,917,061 B；含 live 证据 MP4/MP3、两版演示成片与截图） |
+| 大小 | 约 15.2 MB（含 live 证据 MP4/MP3、两版演示成片与截图；字节数以打包后 `ls -l` 为准） |
 | 提交时间 | 2026-12-19 |
 
 ## 恢复方法

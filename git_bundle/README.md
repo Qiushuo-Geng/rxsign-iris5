@@ -8,7 +8,7 @@
 | 仓库分支 | `main` |
 | HEAD commit | 以 `git bundle list-heads git_bundle/rxsign.bundle` 输出为准（当前打包分支 `main`） |
 | 校验 | `git bundle verify` 通过；bundle 记录完整历史 |
-| 大小 | 约 4.0 MB（含本地演示成片与截图） |
+| 大小 | 约 15.2 MB（15,917,061 B；含 live 证据 MP4/MP3、两版演示成片与截图） |
 | 提交时间 | 2026-12-19 |
 
 ## 恢复方法
@@ -53,4 +53,4 @@ git push -u origin main
 ## 注意
 
 - 中间帧序列 `demo_video/_frames/`、临时 webm、`node_modules/`、缓存与密钥文件已在 `.gitignore` 排除；成片可由 `demo_video/record_demo.py` 重新生成；
-- 本地提交使用占位身份 `RxSign Author <rxsign-author@example.com>`；推送前可按本人身份重置提交作者信息。
+- 提交作者为本人 `Qiushuo Geng <qiushuogeng@gmail.com>`；远端已按本人仓库推送，本地 bundle 不另存凭证。

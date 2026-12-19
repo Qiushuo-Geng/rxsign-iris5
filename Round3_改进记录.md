@@ -118,8 +118,8 @@ python3 demo_video/record_demo.py
 
 ### 4. bundle 核对
 
-- `git bundle list-heads` / `git bundle verify`：bundle HEAD `0cfc5ab2d683274a88d2ed593847c2355b25260b`，与当前 `main` HEAD 一致；`git bundle verify` 通过，记录完整历史。工作区干净（`git status --short` 无改动），无需重建 bundle。
-- 订正：`提交回执.md` 原记 bundle 重建于 `d23e01d`，已在该条目下补 Round4 订正说明（现 HEAD `0cfc5ab`）。
+- `git bundle list-heads` / `git bundle verify`：bundle HEAD `0aaefd13ddede34d4facafd2e8746413181b9a58`，与当前 `main` HEAD 一致；`git bundle verify` 通过，记录完整历史。Round4 文档改动提交后已重新打包并复核，工作区干净（`git status --short` 无改动）。
+- 订正：`提交回执.md` 原记 bundle 重建于 `d23e01d`，已在该条目下补 Round4 订正说明（现 HEAD `0aaefd1`）。
 
 ### 5. 本轮补齐的本地材料
 

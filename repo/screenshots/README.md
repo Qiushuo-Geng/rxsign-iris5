@@ -32,7 +32,5 @@ artifacts and are not hand-edited.
 
 ## Honest status
 
-- The demo runs in **mock mode**: recognition and avatar generation are local
-  stubs for offline demonstration. No live Sign-Speak API call has been made in
-  these captures.
+- These screenshots were captured in **mock mode** (scripted local recognition and placeholder avatar). They predate the live Sign-Speak bridge; real API evidence is in `../live_evidence/` and the live UI now renders a generated avatar video.
 - No real person appears in the screenshots.

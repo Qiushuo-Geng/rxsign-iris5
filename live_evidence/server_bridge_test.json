@@ -1,0 +1,153 @@
+{
+  "verified_at": "2026-12-19 23:45 CST approx",
+  "mode": "live",
+  "real_credit_used": true,
+  "usage_final": {
+    "data": [
+      {
+        "api_key": null,
+        "credits": 0.391,
+        "end_time": 1797724800,
+        "input_seconds": 41.949999999999996,
+        "line": null,
+        "modality": null,
+        "model": null,
+        "requests": 8,
+        "reviewed_seconds": 0.0,
+        "start_time": 1797638400
+      }
+    ],
+    "object": "usage_report",
+    "quota": {
+      "input_seconds": {
+        "limit_seconds": 36000.0,
+        "used_seconds": 41.949999999999996
+      },
+      "period": "rolling_30d",
+      "reviewed_seconds": {
+        "limit_seconds": null,
+        "used_seconds": 0.0
+      }
+    }
+  },
+  "direct_smoke": {
+    "started_at": "2026-12-19T15:38:01.965Z",
+    "api_base": "https://api.sign-speak.com/v1",
+    "steps": {
+      "models": {
+        "count": 22,
+        "selected": [
+          "iris.5.glimpse",
+          "iris.5.glance",
+          "iris.5.view",
+          "iris.5.gaze",
+          "slr.4.md",
+          "slr.4.sm",
+          "slr.4.xs",
+          "slr.3.lg",
+          "slr.3.md",
+          "slr.3.sm",
+          "slr.3.xs",
+          "slg.3.md",
+          "slg.3.sm",
+          "slg.3.xs",
+          "asr.1",
+          "tts.1"
+        ]
+      },
+      "generation": {
+        "id": "slggen_09d96df31daf46d38e0ff4b31e3661ad",
+        "model": "slg.3.md",
+        "avatar": "default-female",
+        "size": "720p",
+        "status": "completed",
+        "created_at": 1797694633,
+        "completed_at": 1797694638,
+        "usage": {
+          "input_seconds": 5.075
+        },
+        "segments": [
+          {
+            "start": 0,
+            "end": 5.075,
+            "text": "Take one capsule three times daily after meals. Finish the full course."
+          }
+        ],
+        "output": {
+          "file_id": "file_a7e79ad74129483c8ef0e124e3e154e7",
+          "mime_type": "video/mp4",
+          "duration_sec": 5.075,
+          "local_path": "/home/user/Doubao/chats/38461209301824002/competitions/19_iris5/live_evidence/avatar_counseling.mp4",
+          "bytes": 11073685,
+          "sha256": "34d299e5e54419ce02c645f6dcab64d1bb7e74b9aa163a8da78fbac9fa8a268e"
+        }
+      },
+      "translation": {
+        "id": "slrtx_fea3303af4284b778d418fb332283429",
+        "model": "iris.5.glance",
+        "status": "completed",
+        "text": "Take one capsule three times a day after meals.",
+        "confidence": 0.993447291820417,
+        "usage": {
+          "input_seconds": 5.1
+        },
+        "segments": [
+          {
+            "start": 0.3,
+            "end": 3.867,
+            "text": "Take one capsule three times a day after meals."
+          }
+        ],
+        "input_file_id": "file_0a99ba98cc6442be85de0370ac933d16"
+      },
+      "tts": {
+        "model": "tts.1",
+        "voice": "default-female",
+        "bytes": 23184,
+        "sha256": "a543ef8cca0f0cb7964e00d714c9a745c79ca07aac8c124554785b40f2035b5a",
+        "local_path": "/home/user/Doubao/chats/38461209301824002/competitions/19_iris5/live_evidence/tts_counseling.mp3"
+      }
+    },
+    "ended_at": "2026-12-19T15:39:07.855Z"
+  },
+  "server_bridge_checks": {
+    "config_live_no_secret_leak": true,
+    "tts_via_server": {
+      "http": 200,
+      "bytes": 23184,
+      "ffprobe_format": "mp3",
+      "duration_sec": 3.864,
+      "sha256": "2e059ec1d7e73b8753712f4771f98c902fd88d86fdef09f46a1000fc21c1130a"
+    },
+    "avatar_via_server": {
+      "queue_http": 202,
+      "job": "slggen_5db7be03a1d6484089d6a5df34824814",
+      "status": "completed",
+      "model": "slg.3.md",
+      "duration_sec": 5.075
+    },
+    "recognize_via_server": {
+      "text": "Take one capsule three times a day after meals. Complete the full course.",
+      "segments": [
+        {
+          "end": 3.867,
+          "id": "seg_8ae6b2f7d1844049807df61f22c3f715",
+          "start": 0.3,
+          "text": "Take one capsule three times a day after meals."
+        },
+        {
+          "end": 4.933,
+          "id": "seg_a9655f86129d4ed7934a5b093779bf01",
+          "start": 4.833,
+          "text": "Complete the full course."
+        }
+      ],
+      "confidence": 0.7047862412889517,
+      "jobId": "slrtx_cc20c076a368400cba393cfadca24332",
+      "fileId": "file_38c503d9cb85478a98c5151ce6b4db64",
+      "usage": {
+        "input_seconds": 5.1
+      }
+    }
+  }
+}

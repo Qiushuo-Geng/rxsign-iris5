@@ -9,8 +9,10 @@
   },
   "scripts": {
     "start": "node scripts/dev-server.mjs",
-    "test": "node tests/selftest.mjs",
-    "check": "node --check src/config.js && node --check src/phrases.js && node --check src/signspeak-client.js && node --check src/dialogue.js && node --check src/counseling-card.js && node --check src/accessibility.js && node --check src/app.js && node --check src/selftest.js"
+    "start:live": "RX_SPEAK_MODE=live node scripts/dev-server.mjs",
+    "test": "node tests/selftest.mjs && node tests/client-live.test.mjs",
+    "check": "node --check src/config.js && node --check src/phrases.js && node --check src/signspeak-client.js && node --check src/dialogue.js && node --check src/counseling-card.js && node --check src/accessibility.js && node --check src/app.js && node --check src/selftest.js && node --check scripts/dev-server.mjs && node --check scripts/live-smoke.mjs",
+    "live:smoke": "node scripts/live-smoke.mjs ../live_evidence"
   },
   "dependencies": {},
   "devDependencies": {}

@@ -16,9 +16,16 @@
     mode: "mock",
     apiBase: "https://api.sign-speak.com/v1",
     model: "iris.5.glance",
-    // Backend endpoint that mints a client secret server-side.
+    slgModel: "slg.3.md",
+    ttsModel: "tts.1",
+    avatar: "default-female",
+    // Same-origin backend endpoints. All secret-key calls are server-side.
     clientSecretEndpoint: "/api/client-secret",
-    // Optional: publishable key for browser-facing calls (legacy public keys).
+    recognizeEndpoint: "/api/recognize-video",
+    avatarEndpoint: "/api/generate-avatar",
+    avatarJobEndpoint: "/api/avatar-jobs",
+    speakEndpoint: "/api/speak",
+    // Optional legacy public key (never a secret key).
     publishableKey: ""
   };
 

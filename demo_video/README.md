@@ -1,4 +1,43 @@
-# Demo Video · RxSign（本地离线成片，未上传）
+# Demo Video · RxSign
+
+## 当前提交用成片（Live 模式，2026-12-19 录制，已上传 YouTube Unlisted）
+
+| 项 | 值 |
+|---|---|
+| 路径 | `demo_video/rxsign_live_demo.mp4` |
+| YouTube 链接 | https://youtu.be/ErxlfN99ZLk |
+| 时长 | 59.48 s（≤ 180 s） |
+| 分辨率 / 编码 | 1280 × 720，H.264 yuv420p，25 fps，无音轨（屏幕录制 + 字幕条） |
+| 大小 | 640,145 B（约 626 KB） |
+| 录制方式 | Playwright 无头 Chromium 驱动 `repo` 的 **live 模式**（`scripts/dev-server.mjs` 在 Node 服务端持有 secret key，浏览器只访问 `/api/*`），2 fps 采帧后 ffmpeg 合成 |
+| 真实调用 | `POST /api/generate-avatar` → `slg.3.md` 生成 5.075 s 720p ASL avatar MP4；`POST /api/recognize-video` → `iris.5.glance` 识别生成 clip；`tts.1` 输出 MP3 |
+| 诚实声明 | 片中的 avatar 是 Sign-Speak 生成的虚拟形象，不含真人；仅一句短测试用药交代，不是临床验证；WebRTC 路径已实现但未端到端实跑 |
+
+### 复跑 live 录制
+
+```bash
+cd 19_iris5
+export SIGN_SPEAK_API_KEY="$(cat ../报名提交攻坚/.secrets/signspeak_key.txt)"  # 服务端环境变量，不写入仓库
+RX_SPEAK_MODE=live PORT=3202 node repo/scripts/dev-server.mjs > live_demo_server.log 2>&1 &
+RX_LIVE_URL=http://127.0.0.1:3202/ python3 demo_video/record_live_demo.py
+# 输出 demo_video/rxsign_live_demo.mp4；中间帧 _live_frames/ 已忽略
+```
+
+### 视频内容时间线
+
+| 时间（约） | 内容 |
+|---|---|
+| 0–4 s | RxSign live 模式界面（顶部横幅：Live Sign-Speak API · secret key stays server-side） |
+| 4–8 s | 输入短测试用药交代并点击 Send to patient |
+| 8–约 28 s | POST `/api/generate-avatar` → `slg.3.md` 轮询任务；患者侧显示真实 720p ASL avatar 视频 |
+| 约 28–50 s | 上传生成的 ASL clip → `/api/recognize-video` → `iris.5.glance`；患者侧 transcript 卡片显示 “Take one capsule three times a day after meals, until the full course is finished.”，置信度约 98% |
+| 50–59 s | 收尾卡：真实 API 结果、用量与检查数（92 Node checks + 6 adapter tests）；诚实声明 |
+
+> 说明：上方「旧本地离线 mock 成片」保留作为离线回退演示，不用于本次提交。正式提交视频为 `rxsign_live_demo.mp4`。
+
+---
+
+## 旧版本 · 本地离线 mock 成片（未上传；仅留档）
 
 ## 成片信息
 

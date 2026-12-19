@@ -39,6 +39,9 @@ const requiredFiles = [
   "src/accessibility.js",
   "src/app.js",
   "src/selftest.js",
+  "scripts/dev-server.mjs",
+  "scripts/live-smoke.mjs",
+  "tests/client-live.test.mjs",
   "data/sample-counseling.json",
   "prompts/integration.md",
   "tests/selftest-browser.html"
@@ -84,7 +87,7 @@ for (const script of ["start", "test", "check"]) {
 
 // DOM controls and app reset exposure.
 const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf-8");
-for (const id of ["btn-reset", "error-banner", "machine-prompt", "last-status"]) {
+for (const id of ["btn-reset", "error-banner", "machine-prompt", "last-status", "avatar-video", "avatar-meta", "btn-upload-sign", "sign-video-input"]) {
   check(html.includes('id="' + id + '"'), "DOM control: #" + id);
 }
 const appSrc = fs.readFileSync(path.join(ROOT, "src/app.js"), "utf-8");
@@ -102,6 +105,19 @@ for (const file of fs.readdirSync(srcDir)) {
   check(badWrites.length === 0, "no innerHTML injection write: src/" + file);
   check(!/s8k_sk_[A-Za-z0-9]{8,}/.test(code), "no service-secret literal: src/" + file);
 }
+for (const rel of ["scripts/dev-server.mjs", "scripts/live-smoke.mjs", "tests/client-live.test.mjs", "index.html", "README.md"]) {
+  const p = path.join(ROOT, rel);
+  if (!fs.existsSync(p)) continue;
+  const code = fs.readFileSync(p, "utf-8");
+  check(!/s8k_sk_[A-Za-z0-9]{8,}/.test(code), "no service-secret literal: " + rel);
+}
+const clientSrc = fs.readFileSync(path.join(ROOT, "src/signspeak-client.js"), "utf-8");
+check(clientSrc.includes("/api/generate-avatar"), "live avatar path goes through backend seam");
+check(clientSrc.includes("slg.3.md"), "avatar model is slg.3.md");
+check(!clientSrc.includes("response_format: \"text\""), "invalid response_format: text removed");
+const serverSrc = fs.readFileSync(path.join(ROOT, "scripts/dev-server.mjs"), "utf-8");
+check(serverSrc.includes('form.append("purpose", "input")') && serverSrc.indexOf('form.append("purpose"') < serverSrc.indexOf('form.append("file"'), "upload sets purpose=input before file");
+check(clientSrc.includes("output.url"), "client reads output.url from generation job");
 
 // Accessibility static markers.
 check(html.includes('aria-live="polite"'), "question/caption feeds announce politely");

@@ -1,0 +1,18 @@
+{
+  "id": "slrtx_fea3303af4284b778d418fb332283429",
+  "model": "iris.5.glance",
+  "status": "completed",
+  "text": "Take one capsule three times a day after meals.",
+  "confidence": 0.993447291820417,
+  "usage": {
+    "input_seconds": 5.1
+  },
+  "segments": [
+    {
+      "start": 0.3,
+      "end": 3.867,
+      "text": "Take one capsule three times a day after meals."
+    }
+  ],
+  "input_file_id": "file_0a99ba98cc6442be85de0370ac933d16"
+}

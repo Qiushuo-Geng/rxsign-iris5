@@ -1,5 +1,8 @@
 # Submission Draft · RxSign（Sign-Speak IRIS 5 Hackathon）
 
+> **最新状态（2026-12-19 23:55 北京，覆盖下文旧状态）**：已注册并领取 $100 credit；已真实联调 `slg.3.md`（avatar，5.075 s/720p/11.07 MB）、`iris.5.glance`（识别 confidence 0.9934 direct / 0.7048 bridge）、`tts.1`（3.864 s MP3）；live 视频 https://youtu.be/ErxlfN99ZLk（Unlisted，59.48 s）；公开仓库 https://github.com/Qiushuo-Geng/rxsign-iris5；用量 13 requests / 77.7 input seconds / 1.158 credits。当前只差官方提交表单动作。最新逐字段终稿见 `提交字段表.md` §4。
+
+
 > 用途：对照官方提交表单逐项填写。需本人提供的姓名、邮箱、链接、自评等集中在 `待用户填写.md`（见编号 #1–#15）。
 > **诚实状态：截至本稿写入，尚未报名、未领取 \$100 API 额度、未提交作品。** 本文件不代表已完成注册或提交；提交前请按 `提交清单.md` 走完本人步骤。
 > 规则依据：`规则核实.md`（官方规则 §4 提交要求、§6 评审标准）。

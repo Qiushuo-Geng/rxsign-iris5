@@ -1,0 +1,27 @@
+{
+  "id": "slggen_09d96df31daf46d38e0ff4b31e3661ad",
+  "model": "slg.3.md",
+  "avatar": "default-female",
+  "size": "720p",
+  "status": "completed",
+  "created_at": 1797694633,
+  "completed_at": 1797694638,
+  "usage": {
+    "input_seconds": 5.075
+  },
+  "segments": [
+    {
+      "start": 0,
+      "end": 5.075,
+      "text": "Take one capsule three times daily after meals. Finish the full course."
+    }
+  ],
+  "output": {
+    "file_id": "file_a7e79ad74129483c8ef0e124e3e154e7",
+    "mime_type": "video/mp4",
+    "duration_sec": 5.075,
+    "local_path": "/home/user/Doubao/chats/38461209301824002/competitions/19_iris5/live_evidence/avatar_counseling.mp4",
+    "bytes": 11073685,
+    "sha256": "34d299e5e54419ce02c645f6dcab64d1bb7e74b9aa163a8da78fbac9fa8a268e"
+  }
+}

@@ -5,17 +5,17 @@
  *
  *  - mock (default, offline): answers from the local phrase dictionary;
  *    no network call, no credentials, safe for the demo video.
- *  - live: calls https://api.sign-speak.com/v1. The secret key (s8k_sk_)
- *    NEVER lives in this file or in the browser. The browser obtains a
- *    short-lived client secret (s8k_cs_) from our own backend, which mints
- *    it server-side with the secret key.
+ *  - live: talks to our same-origin backend seam (/api/*) for everything
+ *    that needs the secret key (s8k_sk_). The secret NEVER lives in this
+ *    file or in the browser. For WebRTC the backend only mints a
+ *    short-lived client secret (s8k_cs_) and the browser presents that
+ *    short-lived token directly to the realtime call endpoint.
  *
- * Supported live paths (per https://docs.sign-speak.com/):
- *  - Realtime ASL recognition (WebRTC): POST /realtime/calls
- *  - Async video recognition:          POST /files → POST /sign/translations
- *  - ASL avatar generation:            POST /sign/generations
- *  - Speech to text:                    POST /audio/transcriptions
- *  - Text to speech (MP3):              POST /audio/speech
+ * Verified live paths (https://docs.sign-speak.com/):
+ *  - Realtime ASL recognition (WebRTC): client secret → POST /realtime/calls
+ *  - Async video recognition: backend POST /files → POST /sign/translations
+ *  - ASL avatar generation:   backend POST /sign/generations (slg.3.md)
+ *  - Text to speech (MP3):    backend POST /audio/speech (tts.1)
  * ========================================================================= */
 (function (global) {
   "use strict";
@@ -34,15 +34,19 @@
     rate_limited: "Rate limit reached (429). Wait for Retry-After, then retry.",
     unknown_phrase: "The sign was not recognized. Please repeat slowly.",
     empty_transcript: "No clear transcript was returned. Check lighting and gesture, then retry.",
-    job_failed: "The recognition task failed on the service side.",
+    job_failed: "The recognition or avatar task failed on the service side.",
     poll_timeout: "Recognition timed out. Please try again.",
     no_webrtc: "This browser does not support WebRTC.",
     no_secret_endpoint: "No backend client-secret endpoint is configured.",
     secret_failed: "The backend could not mint a short-lived client secret.",
     secret_bad_shape: "The client-secret response was missing the expected value.",
     media_rejected: "The uploaded video was rejected by the service.",
-    mock_mode: "This path is not wired in offline mock mode.",
-    bad_input: "Live recognition needs a video file or a camera stream."
+    mock_mode: "This path needs live mode. Restart the server with RX_SPEAK_MODE=live.",
+    live_unavailable: "Live mode is not configured on the server (missing SIGN_SPEAK_API_KEY).",
+    bad_input: "Live recognition needs a video file or a camera stream.",
+    avatar_failed: "Avatar generation failed. Check the backend log and try again.",
+    backend_error: "The RxSign backend returned an error. Check the server log.",
+    not_wired: "This helper is not wired in the current build."
   });
 
   class SignSpeakClient {
@@ -53,7 +57,9 @@
     constructor(config, deps) {
       this.config = config;
       this.deps = deps || {};
-      this.fetch = this.deps.fetch || global.fetch;
+      // Bind native fetch to its global: calling it as `this.fetch(...)` otherwise
+      // throws "Illegal invocation" in browsers.
+      this.fetch = this.deps.fetch || (global.fetch ? global.fetch.bind(global) : null);
       this.activeSession = null;
     }
 
@@ -107,44 +113,34 @@
 
     /* --------------------- async REST: video → text ------------------ */
 
+    /**
+     * Upload a recorded clip to our backend; the server performs
+     * POST /files (purpose first) → /sign/translations (iris.5.glance) and
+     * polls to completion. The response is {text, segments, confidence,
+     * jobId, fileId, usage}.
+     */
     async recognizeVideoAsync(file) {
       this._requireLive();
-      const base = this.config.apiBase;
-
-      // 1. Upload the video. `purpose` must come before `file` (per docs).
-      const uploadForm = new FormData();
-      uploadForm.append("purpose", "input");
-      uploadForm.append("file", file);
-      const uploadRes = await this._authFetch(`${base}/files`, { method: "POST", body: uploadForm });
-      const upload = await this._json(uploadRes);
-      if (upload.status === "rejected") {
-        throw new SignSpeakError("Video rejected: " + (upload.reason || "unknown"), "media_rejected");
-      }
-
-      // 2. Start a translation job.
-      const jobRes = await this._authFetch(`${base}/sign/translations`, {
+      const endpoint = this.config.recognizeEndpoint || "/api/recognize-video";
+      const res = await this.fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: this.config.model,
-          input: { file_id: upload.id },
-          response_format: "text"
-        })
+        headers: {
+          "Content-Type": file.type || "video/mp4",
+          "X-File-Name": file.name || "input.mp4"
+        },
+        body: file
       });
-      const job = await this._json(jobRes);
-      const jobUrl = jobRes.headers && jobRes.headers.get("Location")
-        ? new URL(jobRes.headers.get("Location"), base).toString()
-        : `${base}/sign/translations/${job.id}`;
-
-      // 3. Poll until completed / failed.
-      const finalJob = await this._pollJob(jobUrl);
-      const text = (finalJob.text || "").trim();
+      const body = await this._json(res);
+      if (!res.ok) throw this._errorFromResponse(res, body, "job_failed");
+      const text = (body.text || "").trim();
       if (!text) throw new SignSpeakError("Empty transcript.", "empty_transcript");
       return {
         text,
-        segments: finalJob.segments || [],
-        confidence: finalJob.confidence ?? null,
-        jobId: finalJob.id
+        segments: body.segments || [],
+        confidence: body.confidence ?? null,
+        jobId: body.jobId || null,
+        fileId: body.fileId || null,
+        usage: body.usage || null
       };
     }
 
@@ -253,11 +249,8 @@
           session: { modalities: ["slr"], slr: { model: this.config.model } }
         })
       });
-      if (!res.ok) {
-        const body = await res.text();
-        throw new SignSpeakError("Client secret mint failed: " + res.status + " " + body, "secret_failed");
-      }
-      const body = await res.json();
+      const body = await this._json(res);
+      if (!res.ok) throw this._errorFromResponse(res, body, "secret_failed");
       if (!body.client_secret || !body.client_secret.value) {
         throw new SignSpeakError("Client secret response missing client_secret.value", "secret_bad_shape");
       }
@@ -267,54 +260,84 @@
     /* --------------------- avatar generation: text → ASL ------------- */
 
     /**
-     * Generate an ASL avatar video job.
+     * Ask the backend to generate a Sign-Speak ASL avatar video for `text`
+     * using slg.3.md, then poll /api/avatar-jobs/:id until completed.
      * @param {string} text
-     * @returns {Promise<{jobId:string, avatarUrl:string|null, note:string}>}
+     * @returns {Promise<{jobId:string|null, avatarUrl:string|null, durationSec:number|null, model:string|null, note:string}>}
      */
     async generateAvatar(text) {
       if (this.mode !== "live") {
         await this._delay(250);
-        return { jobId: null, avatarUrl: null, note: "ASL avatar placeholder — wired to /sign/generations in live mode." };
+        return {
+          jobId: null,
+          avatarUrl: null,
+          durationSec: null,
+          model: null,
+          note: "ASL avatar placeholder — live mode generates a real signing video via /api/generate-avatar."
+        };
       }
       this._requireLive();
-      const res = await this._authFetch(`${this.config.apiBase}/sign/generations`, {
+      const endpoint = this.config.avatarEndpoint || "/api/generate-avatar";
+      const pollBase = this.config.avatarJobEndpoint || "/api/avatar-jobs";
+      const queueRes = await this.fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ model: this.config.model, input: { text } })
+        body: JSON.stringify({ text })
       });
-      const job = await this._json(res);
-      const jobUrl = res.headers && res.headers.get("Location")
-        ? new URL(res.headers.get("Location"), this.config.apiBase).toString()
-        : `${this.config.apiBase}/sign/generations/${job.id}`;
-      const finalJob = await this._pollJob(jobUrl);
-      return { jobId: finalJob.id, avatarUrl: finalJob.url || null, note: "Avatar video generated." };
+      let job = await this._json(queueRes);
+      if (!queueRes.ok || !job.id) throw this._errorFromResponse(queueRes, job, "avatar_failed");
+
+      let attempts = 0;
+      while (job.status !== "completed" && job.status !== "failed" && job.status !== "canceled") {
+        if (attempts >= 90) throw new SignSpeakError("Avatar job polling timed out.", "poll_timeout");
+        await this._delay(2000);
+        attempts += 1;
+        const pollRes = await this.fetch(`${pollBase}/${encodeURIComponent(job.id)}`, { method: "GET" });
+        job = await this._json(pollRes);
+        if (!pollRes.ok) throw this._errorFromResponse(pollRes, job, "avatar_failed");
+      }
+      if (job.status === "failed" || job.status === "canceled") {
+        throw new SignSpeakError("Avatar job " + job.status + ": " + JSON.stringify(job.error || {}), "job_failed");
+      }
+      const output = job.output || {};
+      const avatarUrl = output.url || job.url || null;
+      if (!avatarUrl) throw new SignSpeakError("Avatar job completed without output.url", "avatar_failed");
+      const duration = typeof output.duration_sec === "number" ? output.duration_sec : null;
+      return {
+        jobId: job.id,
+        avatarUrl,
+        durationSec: duration,
+        model: job.model || this.config.slgModel || null,
+        segments: job.segments || [],
+        usage: job.usage || null,
+        note: `ASL avatar video generated (${job.model || this.config.slgModel || "slg.3.md"}${duration ? ", " + duration + "s" : ""}).`
+      };
     }
 
     /* ----------------------- speech: text ↔ audio --------------------- */
 
-    /** Text to speech → MP3 object URL (live) or null (mock). */
+    /** Text to speech → MP3 object URL via backend /api/speak (live) or null (mock). */
     async speak(text) {
       if (this.mode !== "live") return { audioUrl: null, note: "Browser speech synthesis placeholder." };
       this._requireLive();
-      const res = await this._authFetch(`${this.config.apiBase}/audio/speech`, {
+      const endpoint = this.config.speakEndpoint || "/api/speak";
+      const res = await this.fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ input: { text } })
+        body: JSON.stringify({ text })
       });
+      if (!res.ok) {
+        const body = await this._json(res);
+        throw this._errorFromResponse(res, body, "job_failed");
+      }
       const blob = await res.blob();
-      return { audioUrl: global.URL ? global.URL.createObjectURL(blob) : null, note: "MP3 from /audio/speech." };
+      return { audioUrl: global.URL ? global.URL.createObjectURL(blob) : null, note: "MP3 from /api/speak (tts.1)." };
     }
 
-    /** Speech to text. */
-    async transcribeAudio(blob) {
+    /** Speech to text is not part of the hackathon UI path; live mode fails clearly. */
+    async transcribeAudio() {
       if (this.mode !== "live") return { text: "", note: "Mock transcription." };
-      this._requireLive();
-      const form = new FormData();
-      form.append("purpose", "input");
-      form.append("file", blob);
-      const res = await this._authFetch(`${this.config.apiBase}/audio/transcriptions`, { method: "POST", body: form });
-      const job = await this._json(res);
-      return { text: job.text || "", segments: job.segments || [] };
+      throw new SignSpeakError("Audio transcription is not wired in this build; use recognizeVideoAsync for signing videos.", "not_wired");
     }
 
     /* ------------------------- internal helpers --------------------- */
@@ -339,16 +362,11 @@
       try { return JSON.parse(text); } catch (_) { return { raw: text }; }
     }
 
-    async _pollJob(jobUrl, attempts) {
-      attempts = attempts || 0;
-      const maxAttempts = 30;
-      const res = await this._authFetch(jobUrl, { method: "GET" });
-      const job = await this._json(res);
-      if (job.status === "completed") return job;
-      if (job.status === "failed") throw new SignSpeakError("Job failed: " + (job.error || "unknown"), "job_failed");
-      if (attempts >= maxAttempts) throw new SignSpeakError("Job polling timed out.", "poll_timeout");
-      await this._delay(1000);
-      return this._pollJob(jobUrl, attempts + 1);
+    _errorFromResponse(res, body, fallbackCode) {
+      const err = body && body.error;
+      const code = (err && err.code) || (res.status === 401 ? "auth_failed" : res.status === 429 ? "rate_limited" : fallbackCode);
+      const message = (err && err.message) || (typeof body.error === "string" ? body.error : null) || (body.raw ? body.raw.slice(0, 300) : null) || `HTTP ${res.status}`;
+      return new SignSpeakError(`${message} (HTTP ${res.status})`, code);
     }
 
     _delay(ms) {

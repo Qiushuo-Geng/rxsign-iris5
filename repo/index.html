@@ -146,7 +146,7 @@
 <header class="top">
   <div>
     <h1>RxSign — Pharmacy Counter Sign-Language Assistant</h1>
-    <div class="note">Prototype for the Sign-Speak IRIS 5 Hackathon · Offline demo with mock inference</div>
+    <div class="note">Prototype for the Sign-Speak IRIS 5 Hackathon · Offline mock or live Sign-Speak mode (server-side key)</div>
   </div>
   <div class="header-actions">
     <span class="badge" id="mode-badge">Demo mode: mock</span>
@@ -170,6 +170,11 @@
       <div class="icon" aria-hidden="true">📷</div>
       <div class="status-line" id="camera-status" role="status">Camera placeholder — not started.</div>
       <div class="note">In the live build, the webcam track is sent to the Sign-Speak realtime session (WebRTC). Here the camera is a placeholder so the loop demos offline.</div>
+      <div class="actions">
+        <button type="button" id="btn-upload-sign" disabled title="Live mode only">Upload recorded ASL clip (live)</button>
+        <input type="file" id="sign-video-input" accept="video/mp4,video/*" hidden>
+      </div>
+      <div class="note">Live mode: upload a short signing clip and RxSign sends it to the Sign-Speak server bridge for iris.5.glance translation.</div>
     </div>
 
     <div class="phrase-row" role="group" aria-label="Mock sign phrases">
@@ -192,9 +197,11 @@
       <button type="button" data-phrase="rash">Sign: What if I get a rash?</button>
     </div>
 
-    <h2 style="margin-top:18px;">Counseling captions</h2>
+    <h2 style="margin-top:18px;">Counseling captions &amp; ASL avatar</h2>
+    <video id="avatar-video" controls playsinline hidden aria-label="Generated ASL avatar video" style="width:100%; max-height:360px; border-radius:12px; background:#000; margin:0 0 10px;"></video>
+    <div class="note" id="avatar-meta" hidden></div>
     <div class="feed caption-feed" id="patient-captions" aria-live="polite">
-      <div class="note">Messages the pharmacist sends appear here as text captions. The ASL avatar output is a placeholder in this demo.</div>
+      <div class="note">Messages the pharmacist sends appear here as text captions. In live mode, Sign-Speak also returns a real ASL signing avatar video above; in mock mode the avatar is a placeholder.</div>
     </div>
 
     <div class="confirm-row" role="group" aria-label="Patient confirmation">

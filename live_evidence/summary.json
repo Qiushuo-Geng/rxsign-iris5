@@ -1,0 +1,80 @@
+{
+  "started_at": "2026-12-19T15:38:01.965Z",
+  "api_base": "https://api.sign-speak.com/v1",
+  "steps": {
+    "models": {
+      "count": 22,
+      "selected": [
+        "iris.5.glimpse",
+        "iris.5.glance",
+        "iris.5.view",
+        "iris.5.gaze",
+        "slr.4.md",
+        "slr.4.sm",
+        "slr.4.xs",
+        "slr.3.lg",
+        "slr.3.md",
+        "slr.3.sm",
+        "slr.3.xs",
+        "slg.3.md",
+        "slg.3.sm",
+        "slg.3.xs",
+        "asr.1",
+        "tts.1"
+      ]
+    },
+    "generation": {
+      "id": "slggen_09d96df31daf46d38e0ff4b31e3661ad",
+      "model": "slg.3.md",
+      "avatar": "default-female",
+      "size": "720p",
+      "status": "completed",
+      "created_at": 1797694633,
+      "completed_at": 1797694638,
+      "usage": {
+        "input_seconds": 5.075
+      },
+      "segments": [
+        {
+          "start": 0,
+          "end": 5.075,
+          "text": "Take one capsule three times daily after meals. Finish the full course."
+        }
+      ],
+      "output": {
+        "file_id": "file_a7e79ad74129483c8ef0e124e3e154e7",
+        "mime_type": "video/mp4",
+        "duration_sec": 5.075,
+        "local_path": "/home/user/Doubao/chats/38461209301824002/competitions/19_iris5/live_evidence/avatar_counseling.mp4",
+        "bytes": 11073685,
+        "sha256": "34d299e5e54419ce02c645f6dcab64d1bb7e74b9aa163a8da78fbac9fa8a268e"
+      }
+    },
+    "translation": {
+      "id": "slrtx_fea3303af4284b778d418fb332283429",
+      "model": "iris.5.glance",
+      "status": "completed",
+      "text": "Take one capsule three times a day after meals.",
+      "confidence": 0.993447291820417,
+      "usage": {
+        "input_seconds": 5.1
+      },
+      "segments": [
+        {
+          "start": 0.3,
+          "end": 3.867,
+          "text": "Take one capsule three times a day after meals."
+        }
+      ],
+      "input_file_id": "file_0a99ba98cc6442be85de0370ac933d16"
+    },
+    "tts": {
+      "model": "tts.1",
+      "voice": "default-female",
+      "bytes": 23184,
+      "sha256": "a543ef8cca0f0cb7964e00d714c9a745c79ca07aac8c124554785b40f2035b5a",
+      "local_path": "/home/user/Doubao/chats/38461209301824002/competitions/19_iris5/live_evidence/tts_counseling.mp3"
+    }
+  },
+  "ended_at": "2026-12-19T15:39:07.855Z"
+}

@@ -1,0 +1,28 @@
+{
+  "data": [
+    {
+      "api_key": null,
+      "credits": 0.205,
+      "end_time": 1797724800,
+      "input_seconds": 27.911,
+      "line": null,
+      "modality": null,
+      "model": null,
+      "requests": 5,
+      "reviewed_seconds": 0,
+      "start_time": 1797638400
+    }
+  ],
+  "object": "usage_report",
+  "quota": {
+    "input_seconds": {
+      "limit_seconds": 36000,
+      "used_seconds": 27.911
+    },
+    "period": "rolling_30d",
+    "reviewed_seconds": {
+      "limit_seconds": null,
+      "used_seconds": 0
+    }
+  }
+}

@@ -110,6 +110,33 @@
     global.RxA11y.speak(text);
   }
 
+  function renderAvatar(avatar) {
+    const video = app.elements.avatarVideo;
+    const meta = app.elements.avatarMeta;
+    if (video) {
+      if (avatar && avatar.avatarUrl) {
+        video.src = avatar.avatarUrl;
+        video.hidden = false;
+        if (typeof video.load === "function") video.load();
+      } else {
+        video.pause();
+        video.removeAttribute("src");
+        video.hidden = true;
+      }
+    }
+    if (meta) {
+      if (avatar && avatar.note) {
+        meta.hidden = false;
+        meta.textContent = avatar.avatarUrl
+          ? `Live ASL avatar · ${avatar.model || "slg.3.md"}${avatar.durationSec ? " · " + avatar.durationSec + "s" : ""}${avatar.jobId ? " · " + avatar.jobId : ""}`
+          : avatar.note;
+      } else {
+        meta.hidden = true;
+        meta.textContent = "";
+      }
+    }
+  }
+
   function renderPrompt(prompt) {
     if (app.elements.machinePrompt) app.elements.machinePrompt.textContent = prompt || "—";
   }
@@ -140,6 +167,28 @@
     }
   }
 
+  async function handleSignVideo(file) {
+    if (!file) return null;
+    try {
+      pushLog("Patient sign video", file.name || "uploaded clip", "uploading for live translation");
+      const utterance = await app.client.recognize({ type: "video", file });
+      if (!utterance.tag) utterance.tag = "Live transcript";
+      if (utterance.confidence == null) utterance.confidence = 0;
+      const snapshot = app.machine.handleUtterance(utterance);
+      renderQuestion(utterance, snapshot);
+      renderPrompt(snapshot.prompt);
+      pushLog("Patient sign video", utterance.text, "translated (" + Math.round((utterance.confidence || 0) * 100) + "%)");
+      if (snapshot.state === "counseling" || snapshot.state === "confirmed") {
+        renderCaption(snapshot.prompt, snapshot.state === "confirmed" ? "Confirmed" : "Counseling");
+      }
+      refreshCard();
+      return snapshot;
+    } catch (err) {
+      showError("Patient sign video", err);
+      throw err;
+    }
+  }
+
   async function sendCounseling(text) {
     const trimmed = (text || "").trim();
     if (!trimmed) {
@@ -153,6 +202,7 @@
     try {
       const avatar = await app.client.generateAvatar(trimmed);
       renderCaption(trimmed, "Counseling");
+      renderAvatar(avatar);
       pushLog("Pharmacist counseling", trimmed, avatar.note);
       refreshCard();
       return avatar;
@@ -179,6 +229,16 @@
     const clear = (mount) => { if (mount) mount.innerHTML = ""; };
     clear(app.elements.pharmacistQuestions);
     clear(app.elements.patientCaptions);
+    if (app.elements.avatarVideo) {
+      app.elements.avatarVideo.pause();
+      app.elements.avatarVideo.removeAttribute("src");
+      app.elements.avatarVideo.hidden = true;
+      if (typeof app.elements.avatarVideo.load === "function") app.elements.avatarVideo.load();
+    }
+    if (app.elements.avatarMeta) {
+      app.elements.avatarMeta.hidden = true;
+      app.elements.avatarMeta.textContent = "";
+    }
     if (app.elements.lastStatus) app.elements.lastStatus.textContent = "No confirmation yet.";
     if (app.elements.counselingInput) app.elements.counselingInput.value = "";
     clearError();
@@ -218,6 +278,8 @@
       cameraStatus: $("camera-status"),
       pharmacistQuestions: $("pharmacist-questions"),
       patientCaptions: $("patient-captions"),
+      avatarVideo: $("avatar-video"),
+      avatarMeta: $("avatar-meta"),
       lastStatus: $("last-status"),
       sessionLog: $("session-log"),
       testResults: $("test-results"),
@@ -236,6 +298,19 @@
     document.querySelectorAll("[data-choice]").forEach((btn) => {
       btn.addEventListener("click", () => handleConfirmation(btn.dataset.choice));
     });
+    const uploadBtn = $("btn-upload-sign");
+    const uploadInput = $("sign-video-input");
+    if (uploadBtn && uploadInput) {
+      const live = app.client.mode === "live";
+      uploadBtn.disabled = !live;
+      uploadBtn.title = live ? "Choose a short signing video for live Sign-Speak translation" : "Live mode only (RX_SPEAK_MODE=live)";
+      uploadBtn.addEventListener("click", () => uploadInput.click());
+      uploadInput.addEventListener("change", () => {
+        const file = uploadInput.files && uploadInput.files[0];
+        if (file) handleSignVideo(file).catch(() => {});
+        uploadInput.value = "";
+      });
+    }
     const presetBtn = $("btn-send-preset");
     if (presetBtn) presetBtn.addEventListener("click", () => sendCounseling(PRESET_COUNSELING));
     const customBtn = $("btn-send-custom");
@@ -264,7 +339,7 @@
     const resetBtn = $("btn-reset");
     if (resetBtn) resetBtn.addEventListener("click", resetScenario);
 
-    if (app.elements.modeBadge) app.elements.modeBadge.textContent = "Demo mode: " + app.client.mode;
+    if (app.elements.modeBadge) app.elements.modeBadge.textContent = "Mode: " + app.client.mode;
     checkCamera();
     pushLog("Session", "RxSign demo loaded in " + app.client.mode + " mode.", "ready");
     refreshCard();
@@ -274,6 +349,7 @@
   global.AppInit = init;
   global.APP_PRESET_COUNSELING = PRESET_COUNSELING;
   app.handleSign = handleSign;
+  app.handleSignVideo = handleSignVideo;
   app.sendCounseling = sendCounseling;
   app.handleConfirmation = handleConfirmation;
   app.exportCard = exportCard;

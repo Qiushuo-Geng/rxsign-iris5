@@ -1,0 +1,17 @@
+{
+  "app": "RxSign",
+  "generatedAt": "2026-12-19T12:00:00.000Z",
+  "drug": "Amoxicillin",
+  "dose": "500 mg",
+  "frequency": "Three times daily",
+  "foodRelation": "After meals",
+  "sideEffects": ["Asked about rash"],
+  "warnings": [
+    "Finish the full course as prescribed.",
+    "Seek care for rash, swelling, or severe diarrhea.",
+    "Keep out of reach of children.",
+    "This prototype does not replace pharmacist confirmation."
+  ],
+  "confirmation": "Got it",
+  "sourceNote": "RxSign prototype for the Sign-Speak IRIS 5 Hackathon. ASL-focused demo; not medical advice."
+}

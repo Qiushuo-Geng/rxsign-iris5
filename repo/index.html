@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RxSign — Pharmacy Counter Sign-Language Assistant (IRIS 5 Hackathon Demo)</title>
+<style>
+  :root {
+    --bg: #f4f6f8;
+    --panel: #ffffff;
+    --ink: #16202a;
+    --muted: #5a6b7a;
+    --line: #d6dee5;
+    --accent: #0b6e8c;
+    --accent-soft: #e3f1f5;
+    --ok: #1c7a43;
+    --warn: #9a5b00;
+    --bad: #a32626;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html.large-font { font-size: 18px; }
+  html.high-contrast {
+    --bg: #ffffff; --ink: #000000; --panel: #ffffff; --line: #000000;
+    --accent: #002b5c; --accent-soft: #ffe9a8; --muted: #000000;
+    --ok: #0a5c2e; --warn: #6b3d00; --bad: #7a1414;
+  }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+  }
+  header.top {
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    padding: 16px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header.top h1 { font-size: 1.15rem; margin: 0; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--accent-soft); color: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 999px; padding: 4px 12px; font-size: 0.82rem;
+  }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  main {
+    max-width: 1100px; margin: 0 auto; padding: 20px 24px 40px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+  }
+  @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
+  section.panel {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 16px;
+  }
+  section.panel h2 {
+    font-size: 0.95rem; margin: 0 0 10px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: .04em;
+  }
+  .camera-box {
+    border: 2px dashed var(--line); border-radius: var(--radius);
+    min-height: 170px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 8px;
+    color: var(--muted); background: #fafbfc; text-align: center; padding: 12px;
+  }
+  .camera-box .icon { font-size: 2rem; }
+  .status-line { font-size: 0.85rem; }
+  .phrase-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  button {
+    font: inherit; cursor: pointer; border-radius: 8px;
+    border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent);
+    padding: 8px 12px;
+  }
+  button:hover { background: #d3e9ef; }
+  button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  button.primary { background: var(--accent); color: #fff; }
+  button.primary:hover { background: #095c75; }
+  button.ghost { border-color: var(--line); background: #fff; color: var(--ink); }
+  .feed { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .card {
+    border: 1px solid var(--line); border-left: 4px solid var(--accent);
+    border-radius: 10px; padding: 10px 12px; background: #fff;
+  }
+  .card .tag {
+    display: inline-block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: .05em;
+    background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 2px 8px; margin-right: 6px;
+  }
+  .card .text { font-size: 1rem; margin: 4px 0; }
+  .card .meta { font-size: 0.78rem; color: var(--muted); }
+  .confidence { height: 6px; background: #e9eef2; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+  .confidence > span { display: block; height: 100%; background: var(--accent); }
+  .counseling-card { border-left-color: var(--ok); background: #f3faf5; }
+  textarea {
+    width: 100%; min-height: 70px; font: inherit; padding: 10px;
+    border: 1px solid var(--line); border-radius: 8px; resize: vertical;
+  }
+  .actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .caption-feed .card { border-left-color: var(--warn); background: #fff9f0; }
+  .confirm-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .last-status { font-size: 0.88rem; margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #f0f4f7; }
+  .prompt-box {
+    border: 1px solid var(--line); border-left: 4px solid var(--ok);
+    border-radius: 10px; padding: 10px 12px; background: #f3faf5;
+    min-height: 48px;
+  }
+  pre.card-preview {
+    background: #f7fafb; border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px; font-size: 0.85rem; white-space: pre-wrap; margin: 10px 0 0;
+  }
+  .log-panel { grid-column: 1 / -1; }
+  .log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .log li { font-size: 0.84rem; border-bottom: 1px dashed var(--line); padding: 6px 2px; }
+  .log time { color: var(--muted); margin-right: 8px; }
+  #test-results { margin-top: 14px; font-size: 0.85rem; }
+  #test-results .pass { color: var(--ok); }
+  #test-results .fail { color: var(--bad); }
+  .note { font-size: 0.8rem; color: var(--muted); margin-top: 10px; }
+  code { background: #eef3f6; padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
+  .skip-link {
+    position: absolute; left: -9999px; top: 0; z-index: 20;
+    background: var(--ink); color: var(--bg); padding: 10px 14px; border-radius: 8px;
+  }
+  .skip-link:focus { left: 12px; top: 12px; }
+  #error-banner {
+    margin: 0 0 14px; padding: 12px 14px; border-radius: var(--radius);
+    border: 1px solid var(--bad); background: #fdecec; color: var(--bad);
+    font-size: 0.92rem;
+  }
+  @media print {
+    header.top, .actions, .phrase-row, .confirm-row, #test-results, .no-print { display: none; }
+    main { display: block; }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="top">
+  <div>
+    <h1>RxSign — Pharmacy Counter Sign-Language Assistant</h1>
+    <div class="note">Prototype for the Sign-Speak IRIS 5 Hackathon · Offline demo with mock inference</div>
+  </div>
+  <div class="header-actions">
+    <span class="badge" id="mode-badge">Demo mode: mock</span>
+    <button id="btn-font" type="button" aria-pressed="false" title="Toggle large text">A+ Text</button>
+    <button id="btn-contrast" type="button" aria-pressed="false" title="Toggle high contrast">Contrast</button>
+    <button id="btn-speak" type="button" aria-pressed="false" title="Toggle speech readout">Speak</button>
+    <button id="btn-reset" class="ghost" type="button">Restart scenario</button>
+    <button id="btn-test" class="ghost" type="button">Run self-test</button>
+  </div>
+</header>
+
+<main id="main">
+
+  <div id="error-banner" role="alert" hidden></div>
+
+  <!-- ============ PATIENT SIDE ============ -->
+  <section class="panel" aria-labelledby="patient-title">
+    <h2 id="patient-title">Patient side (Deaf / hard-of-hearing)</h2>
+
+    <div class="camera-box" id="camera-box">
+      <div class="icon" aria-hidden="true">📷</div>
+      <div class="status-line" id="camera-status" role="status">Camera placeholder — not started.</div>
+      <div class="note">In the live build, the webcam track is sent to the Sign-Speak realtime session (WebRTC). Here the camera is a placeholder so the loop demos offline.</div>
+    </div>
+
+    <div class="phrase-row" role="group" aria-label="Mock sign phrases">
+      <button type="button" data-phrase="greeting">Sign: Hello, I'd like my medicine.</button>
+      <button type="button" data-phrase="prescription-ready">Sign: Is my prescription ready?</button>
+      <button type="button" data-phrase="refill">Sign: I need a refill of this medicine.</button>
+      <button type="button" data-phrase="drug-amoxicillin">Sign: I have amoxicillin.</button>
+      <button type="button" data-phrase="drug-ibuprofen">Sign: This prescription is ibuprofen.</button>
+      <button type="button" data-phrase="how-take">Sign: How do I take this?</button>
+      <button type="button" data-phrase="dose-500">Sign: Is it 500 mg?</button>
+      <button type="button" data-phrase="dose-200">Sign: The bottle says 200 mg.</button>
+      <button type="button" data-phrase="dose-low">Sign: Is this dose too small?</button>
+      <button type="button" data-phrase="how-often">Sign: How often do I take it?</button>
+      <button type="button" data-phrase="freq-tid">Sign: Three times a day?</button>
+      <button type="button" data-phrase="freq-bid">Sign: Twice a day after food?</button>
+      <button type="button" data-phrase="food">Sign: Can I take it with food?</button>
+      <button type="button" data-phrase="headache">Sign: Is a headache a side effect?</button>
+      <button type="button" data-phrase="allergy">Sign: Could this cause an allergy?</button>
+      <button type="button" data-phrase="nausea">Sign: What if I feel nauseous?</button>
+      <button type="button" data-phrase="rash">Sign: What if I get a rash?</button>
+    </div>
+
+    <h2 style="margin-top:18px;">Counseling captions</h2>
+    <div class="feed caption-feed" id="patient-captions" aria-live="polite">
+      <div class="note">Messages the pharmacist sends appear here as text captions. The ASL avatar output is a placeholder in this demo.</div>
+    </div>
+
+    <div class="confirm-row" role="group" aria-label="Patient confirmation">
+      <button type="button" data-choice="Got it">✅ Got it</button>
+      <button type="button" data-choice="Say it again">🔁 Say it again</button>
+      <button type="button" data-choice="I have a question">❓ I have a question</button>
+    </div>
+    <div class="last-status" id="last-status" role="status">No confirmation yet.</div>
+  </section>
+
+  <!-- ============ PHARMACIST SIDE ============ -->
+  <section class="panel" aria-labelledby="pharmacist-title">
+    <h2 id="pharmacist-title">Pharmacist side</h2>
+
+    <h2>Next step (dialogue machine)</h2>
+    <div class="prompt-box" id="machine-prompt" role="status">—</div>
+
+    <h2 style="margin-top:18px;">Incoming questions</h2>
+    <div class="feed" id="pharmacist-questions" aria-live="polite">
+      <div class="note">Recognized ASL utterances appear here as text cards with a topic tag and confidence.</div>
+    </div>
+
+    <h2 style="margin-top:18px;">Medication counseling card</h2>
+    <pre class="card-preview" id="card-preview" aria-label="Counseling card preview"></pre>
+    <div class="actions">
+      <button type="button" data-export="print">🖨 Print card</button>
+      <button type="button" data-export="txt">⬇ Export .txt</button>
+      <button type="button" data-export="json">⬇ Export .json</button>
+    </div>
+
+    <div class="card counseling-card" style="margin-top:16px;">
+      <div class="tag">Preset example</div>
+      <div class="text">Amoxicillin 500 mg — take one capsule three times daily, after meals. Finish the full course. Watch for rash, diarrhea, or swelling; seek care if they appear. Keep out of reach of children.</div>
+      <div class="actions">
+        <button type="button" id="btn-send-preset">Send preset counseling to patient</button>
+      </div>
+    </div>
+
+    <div style="margin-top:12px;">
+      <label for="counseling-input">Or type a custom counseling message:</label>
+      <textarea id="counseling-input" maxlength="1000" placeholder="e.g., Take this twice a day with water. Do not stop early."></textarea>
+      <div class="note" id="counseling-hint">1000 characters maximum.</div>
+      <div class="actions">
+        <button type="button" id="btn-send-custom" class="primary">Send to patient</button>
+      </div>
+    </div>
+
+    <p class="note">Live integration map (see README.md):
+      patient sign video → <code>POST /v1/sign/translations</code> (async) or <code>/v1/realtime/calls</code> (WebRTC);
+      counseling text → <code>POST /v1/sign/generations</code> for an ASL avatar video, or the <code>slg.render</code> event in a realtime session.
+    </p>
+  </section>
+
+  <!-- ============ SESSION LOG ============ -->
+  <section class="panel log-panel" aria-labelledby="log-title">
+    <h2 id="log-title">Session log (traceable counseling record)</h2>
+    <ul class="log" id="session-log"></ul>
+    <div id="test-results" aria-live="polite"></div>
+  </section>
+</main>
+
+<script src="src/config.js"></script>
+<script src="src/phrases.js"></script>
+<script src="src/signspeak-client.js"></script>
+<script src="src/dialogue.js"></script>
+<script src="src/counseling-card.js"></script>
+<script src="src/accessibility.js"></script>
+<script src="src/app.js"></script>
+<script src="src/selftest.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    AppInit();
+    document.getElementById("btn-test").addEventListener("click", runSelfTests);
+  });
+</script>
+</body>
+</html>
